@@ -48,9 +48,10 @@ Each unit has one job and a narrow interface so metrics logic can be unit-tested
 Single main page, top → bottom:
 
 1. **Toolbar** — editable preview text; Add font; indicator of which column is base
-2. **Size ladder** — fixed rows defaulting to **12 / 16 / 24 / 32 / 48**. Each row: base target size label + one cell per column (preview at matched size + computed px, one decimal)
-3. **Columns** — header per font: searchable Combobox (Google Fonts), Set as base, Remove (if more than 2). Default **2** columns; soft cap **6**
-4. **Inline compare** — one paragraph: preview text as spans (one per font) at matched sizes for the **inline step**. v1 has no dedicated picker: inline step defaults to **16** (or the first ladder size if 16 is removed). Optional URL override via `inline`; changing it in the UI is deferred.
+2. **Preview tabs** — toggle **Columns** vs **Inline**:
+   - **Columns:** size ladder grid (one cell per font per ladder size)
+   - **Inline:** size ladder of multi-span lines (one row per ladder size; each row mixes all fonts at matched sizes)
+3. **Columns (headers)** — searchable Combobox, Set as base, Remove (if more than 2). Default **2** columns; soft cap **6**
 
 Per-column loading and error states; failures in one column do not block others.
 
@@ -59,6 +60,7 @@ Per-column loading and error states; failures in one column do not block others.
 - Combobox / Command — font family search
 - Input / Textarea — preview text
 - Button — add / remove / set base
+- Tabs — Columns vs Inline preview
 - Badge — base marker; optional metric source (`os2` / `glyph`)
 
 Scaffold: create SvelteKit with Tailwind, then `shadcn-svelte init` / add components with **`-y`** where supported.
@@ -71,7 +73,7 @@ Scaffold: create SvelteKit with Tailwind, then `shadcn-svelte init` / add compon
 - `baseId`
 - `previewText`
 - `ladderSizes: number[]` (default `[12, 16, 24, 32, 48]`)
-- `inlineStep: number` (ladder size for the mixed-span line; default `16`; URL-overridable only in v1)
+- `inlineStep: number` (default `16`; retained for backward-compatible URL parsing only — **not used by the UI**; both preview tabs use the full `ladderSizes` list)
 
 **Metrics cache** keyed by family: `{ ratio, source, status }`. Load once per family; reuse across ladder rows.
 
@@ -90,7 +92,7 @@ Display matched size to **1 decimal place** (e.g. `14.2px`) and apply that value
 
 - `fonts` — comma-separated family names (order = columns)
 - `base` — **0-based index** into `fonts` (not a stable id). Out-of-range → `0`
-- `text`, `ladder`, `inline` — as above; omit any to use defaults
+- `text`, `ladder`, `inline` — as above; omit any to use defaults. `inline` is parsed for backward compatibility but **not used by the UI** (both tabs use the full `ladderSizes` list)
 
 Invalid or missing params fall back to defaults without crashing.
 
@@ -127,7 +129,7 @@ Binary format: prefer TTF/OTF when available from Google Fonts; if only WOFF/WOF
 - **Unit:** x-height resolution (OS/2 vs glyph fallback) with fixtures
 - **Unit:** size-matching formula with fixed ratios
 - **Unit:** URL encode/decode round-trip
-- **Manual:** 2–3 known Google Fonts; switch base; confirm ladder + inline spans update
+- **Manual:** 2–3 known Google Fonts; switch base; confirm Columns and Inline tabs update across all ladder sizes
 
 No automated E2E in v1.
 
@@ -138,7 +140,7 @@ No automated E2E in v1.
 | Columns | Inter, Roboto (base = Inter / index 0) |
 | Weight/style | Regular only |
 | Ladder | 12, 16, 24, 32, 48 |
-| Inline step | 16 (URL-overridable; no UI control in v1) |
+| Inline step | 16 (URL-parsed for backward compatibility; not used by UI — both tabs use full ladder) |
 | Preview text | `The quick brown fox jumps over the lazy dog` |
 | Max columns | 6 |
 | Size display | 1 decimal px |
@@ -146,7 +148,7 @@ No automated E2E in v1.
 ## Success criteria
 
 1. User picks Google Fonts via search, sets any column as base, and sees matched sizes for the ladder.
-2. Changing base or preview text updates columns and the inline multi-span line.
+2. Changing base or preview text updates both preview tabs (column ladder and inline ladder).
 3. Shared URL recreates the same comparison (fonts, base, text, ladder).
 4. Metric source prefers OS/2 and falls back to measuring `x` when needed.
 
