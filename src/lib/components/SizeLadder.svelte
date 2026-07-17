@@ -22,8 +22,6 @@
 </script>
 
 <section class="flex flex-col gap-4">
-	<h2 class="text-sm font-medium">Size ladder</h2>
-
 	{#if baseMetrics?.status === 'error'}
 		<p class="text-destructive text-sm">Base metrics unavailable</p>
 	{:else}

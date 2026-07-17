@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import ComparisonToolbar from '$lib/components/ComparisonToolbar.svelte';
 	import FontFamilyCombobox from '$lib/components/FontFamilyCombobox.svelte';
-	import InlineCompare from '$lib/components/InlineCompare.svelte';
-	import SizeLadder from '$lib/components/SizeLadder.svelte';
+	import PreviewTabs from '$lib/components/PreviewTabs.svelte';
 	import { createComparison } from '$lib/fonts/comparison.svelte';
 	import catalogJson from '$lib/fonts/google-fonts-families.json';
 	import type { FontEntry } from '$lib/fonts/types';
@@ -101,19 +100,12 @@
 		{/each}
 	</div>
 
-	<SizeLadder
+	<PreviewTabs
 		columns={comparison.columns}
 		baseId={comparison.baseId}
 		ladderSizes={comparison.ladderSizes}
 		previewText={comparison.previewText}
 		formatMatched={comparison.formatMatched}
 		metricsByFontId={comparison.metricsByFontId}
-	/>
-
-	<InlineCompare
-		columns={comparison.columns}
-		previewText={comparison.previewText}
-		inlineStep={comparison.inlineStep}
-		formatMatched={comparison.formatMatched}
 	/>
 </main>
