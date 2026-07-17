@@ -7,7 +7,6 @@
 		ladderSizes,
 		previewText,
 		formatMatched,
-		matchedSizeFor,
 		metricsByFontId
 	}: {
 		columns: ComparisonColumn[];
@@ -15,7 +14,6 @@
 		ladderSizes: number[];
 		previewText: string;
 		formatMatched: (fontId: string, baseSize: number) => string | null;
-		matchedSizeFor: (fontId: string, baseSize: number) => number | null;
 		metricsByFontId: Record<string, MetricsState>;
 	} = $props();
 
@@ -35,24 +33,41 @@
 		>
 			<div></div>
 			{#each columns as col (col.id)}
-				<div class="text-muted-foreground truncate text-xs font-medium">{col.family}</div>
+				{@const metrics = metricsByFontId[col.fontId]}
+				<div class="flex flex-col gap-0.5">
+					<div class="text-muted-foreground truncate text-xs font-medium">{col.family}</div>
+					{#if metrics?.status === 'loading'}
+						<span class="text-muted-foreground text-xs">Loading…</span>
+					{:else if metrics?.status === 'error'}
+						<span class="text-destructive text-xs">{metrics.message}</span>
+					{/if}
+				</div>
 			{/each}
 
 			{#each ladderSizes as size (size)}
 				<div class="text-muted-foreground pt-1 text-xs tabular-nums">{size}px</div>
 				{#each columns as col (col.id)}
+					{@const metrics = metricsByFontId[col.fontId]}
 					<div class="flex flex-col gap-1 border border-border p-3">
-						<p
-							style="font-family: '{col.family}', sans-serif; font-size: {formatMatched(
-								col.fontId,
-								size
-							) ?? 'inherit'}; font-weight: 400;"
-						>
-							{previewText}
-						</p>
-						<span class="text-muted-foreground text-xs">
-							{formatMatched(col.fontId, size) ?? '—'}
-						</span>
+						{#if metrics?.status === 'loading'}
+							<p class="text-muted-foreground text-sm">Loading…</p>
+							<span class="text-muted-foreground text-xs">—</span>
+						{:else if metrics?.status === 'error'}
+							<p class="text-destructive text-sm">{metrics.message}</p>
+							<span class="text-muted-foreground text-xs">—</span>
+						{:else}
+							<p
+								style="font-family: '{col.family}', sans-serif; font-size: {formatMatched(
+									col.fontId,
+									size
+								) ?? 'inherit'}; font-weight: 400;"
+							>
+								{previewText}
+							</p>
+							<span class="text-muted-foreground text-xs">
+								{formatMatched(col.fontId, size) ?? '—'}
+							</span>
+						{/if}
 					</div>
 				{/each}
 			{/each}

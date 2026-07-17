@@ -67,12 +67,18 @@
 		style="grid-template-columns: repeat({comparison.columns.length}, minmax(0, 1fr));"
 	>
 		{#each comparison.columns as col (col.id)}
+			{@const metrics = comparison.metricsByFontId[col.fontId]}
 			<div class="flex flex-col gap-2 border border-border p-3">
 				<FontFamilyCombobox
 					entries={catalog}
 					value={col.family}
 					onSelect={(entry) => comparison.updateColumnFont(col.id, entry.family, entry.id)}
 				/>
+				{#if metrics?.status === 'loading'}
+					<p class="text-muted-foreground text-xs">Loading metrics…</p>
+				{:else if metrics?.status === 'error'}
+					<p class="text-destructive text-xs">{metrics.message}</p>
+				{/if}
 				<div class="flex flex-wrap items-center gap-2">
 					{#if col.id === comparison.baseId}
 						<Badge>Base</Badge>
@@ -101,7 +107,6 @@
 		ladderSizes={comparison.ladderSizes}
 		previewText={comparison.previewText}
 		formatMatched={comparison.formatMatched}
-		matchedSizeFor={comparison.matchedSizeFor}
 		metricsByFontId={comparison.metricsByFontId}
 	/>
 
