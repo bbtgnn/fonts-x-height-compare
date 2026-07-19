@@ -106,6 +106,7 @@
 		ladderSizes={comparison.ladderSizes}
 		previewText={comparison.previewText}
 		formatMatched={comparison.formatMatched}
+		matchedSizeFor={comparison.matchedSizeFor}
 		metricsByFontId={comparison.metricsByFontId}
 	/>
 </main>

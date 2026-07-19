@@ -10,6 +10,7 @@
 		ladderSizes,
 		previewText,
 		formatMatched,
+		matchedSizeFor,
 		metricsByFontId
 	}: {
 		columns: ComparisonColumn[];
@@ -17,10 +18,11 @@
 		ladderSizes: number[];
 		previewText: string;
 		formatMatched: (fontId: string, baseSize: number) => string | null;
+		matchedSizeFor: (fontId: string, baseSize: number) => number | null;
 		metricsByFontId: Record<string, MetricsState>;
 	} = $props();
 
-	let tab = $state('columns');
+	let tab = $state('inline');
 
 	const baseColumn = $derived(columns.find((c) => c.id === baseId) ?? columns[0]);
 	const baseMetrics = $derived(baseColumn ? metricsByFontId[baseColumn.fontId] : undefined);
@@ -47,7 +49,10 @@
 			{ladderSizes}
 			{previewText}
 			{formatMatched}
+			{matchedSizeFor}
 			{baseMetrics}
+			baseFontId={baseColumn?.fontId ?? ''}
+			{metricsByFontId}
 		/>
 	</Tabs.Content>
 </Tabs.Root>
