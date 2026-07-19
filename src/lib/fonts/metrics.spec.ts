@@ -59,6 +59,21 @@ describe('resolveXHeightRatio', () => {
 		expect(result).toEqual({ ratio: 0.45, source: 'glyph' });
 	});
 
+	it('falls back when OS/2 sxHeight disagrees with glyph x (Acme-style)', () => {
+		// Acme ships sxHeight=107 while glyph x spans ~520 units.
+		const result = resolveXHeightRatio(
+			mockFont({ unitsPerEm: 1000, sxHeight: 107, xGlyphHeight: 520 })
+		);
+		expect(result).toEqual({ ratio: 0.52, source: 'glyph' });
+	});
+
+	it('keeps OS/2 when sxHeight is close to glyph x', () => {
+		const result = resolveXHeightRatio(
+			mockFont({ unitsPerEm: 1000, sxHeight: 500, xGlyphHeight: 510 })
+		);
+		expect(result).toEqual({ ratio: 0.5, source: 'os2' });
+	});
+
 	it('throws when neither metric is available', () => {
 		expect(() =>
 			resolveXHeightRatio(mockFont({ unitsPerEm: 1000, sxHeight: 0, xGlyphHeight: null }))
@@ -93,6 +108,22 @@ describe('resolveTypoCapRatios', () => {
 				})
 			)
 		).toThrow(/cap|unavailable/i);
+	});
+
+	it('falls back to glyph H when sCapHeight is missing (OS/2 v1)', () => {
+		const result = resolveTypoCapRatios(
+			mockFont({
+				unitsPerEm: 1000,
+				sTypoAscender: 800,
+				sTypoDescender: -200,
+				glyphBoxes: { H: { y1: 0, y2: 600 } }
+			})
+		);
+		expect(result).toEqual({
+			ascenderRatio: 0.8,
+			descenderRatio: -0.2,
+			capHeightRatio: 0.6
+		});
 	});
 
 	it('throws when sTypoAscender is zero', () => {

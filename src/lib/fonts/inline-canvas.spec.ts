@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeGuideYs, computeRowLayout } from './inline-canvas';
+import { computeGuideYs, computeRowLayout, sizeCanvasForDpr } from './inline-canvas';
 
 describe('computeGuideYs', () => {
 	it('places guides from baseline using base ratios', () => {
@@ -61,5 +61,62 @@ describe('computeRowLayout', () => {
 		expect(layout.segments[0]!.x).toBe(0);
 		expect(layout.segments[1]!.x).toBe(250);
 		expect(layout.guides).toHaveLength(5);
+	});
+
+	it('scales row height with baseSize', () => {
+		const advance = (t: string, s: number) => t.length * s * 0.5;
+		const font = {
+			fontId: 'a',
+			getAdvanceWidth: advance,
+			draw: () => {}
+		};
+		const metrics = {
+			ratio: 0.5,
+			ascenderRatio: 0.8,
+			descenderRatio: -0.2,
+			capHeightRatio: 0.7
+		};
+		const at12 = computeRowLayout({
+			previewText: 'ab',
+			baseSize: 12,
+			baseFont: font,
+			baseMetrics: metrics,
+			columns: [{ fontId: 'a', fontSize: 12, font }],
+			paddingX: 0,
+			paddingY: 0
+		});
+		const at48 = computeRowLayout({
+			previewText: 'ab',
+			baseSize: 48,
+			baseFont: font,
+			baseMetrics: metrics,
+			columns: [{ fontId: 'a', fontSize: 48, font }],
+			paddingX: 0,
+			paddingY: 0
+		});
+		expect(at12.height).toBe(12);
+		expect(at48.height).toBe(48);
+		expect(at48.height / at12.height).toBe(4);
+	});
+});
+
+describe('sizeCanvasForDpr', () => {
+	it('sets backing store and CSS size so ladder height tracks baseSize', () => {
+		const canvas = {
+			width: 0,
+			height: 0,
+			style: { width: '', height: '' } as CSSStyleDeclaration,
+			getContext: () =>
+				({
+					setTransform: () => {}
+				}) as unknown as CanvasRenderingContext2D
+		} as unknown as HTMLCanvasElement;
+
+		sizeCanvasForDpr(canvas, 800, 60, 2);
+
+		expect(canvas.width).toBe(1600);
+		expect(canvas.height).toBe(120);
+		expect(canvas.style.width).toBe('800px');
+		expect(canvas.style.height).toBe('60px');
 	});
 });

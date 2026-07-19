@@ -119,6 +119,8 @@ export function sizeCanvasForDpr(
 ): void {
 	canvas.width = cssWidth * dpr;
 	canvas.height = cssHeight * dpr;
+	// Use explicit CSS size so ladder rows stay proportionally taller with baseSize.
+	// Wide rows scroll horizontally (wrapper), rather than shrinking via max-width.
 	canvas.style.width = `${cssWidth}px`;
 	canvas.style.height = `${cssHeight}px`;
 	const ctx = canvas.getContext('2d');

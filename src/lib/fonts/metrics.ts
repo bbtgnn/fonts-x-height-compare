@@ -25,16 +25,26 @@ export function resolveXHeightRatio(font: OpentypeFontLike): {
 	const upm = font.unitsPerEm;
 	if (!upm || upm <= 0) throw new Error('Invalid unitsPerEm');
 
+	const glyph = font.charToGlyph('x');
+	const box = glyph.getBoundingBox();
+	const glyphHeight = box.y2 - box.y1;
+	const glyphOk = glyphHeight > 0;
+
 	const sx = font.tables.os2?.sxHeight;
 	if (typeof sx === 'number' && sx > 0) {
+		// Some fonts (e.g. Acme) ship a positive but wildly wrong sxHeight.
+		// Prefer glyph when OS/2 and outline disagree by more than 25%.
+		if (glyphOk) {
+			const rel = Math.abs(sx - glyphHeight) / Math.max(sx, glyphHeight);
+			if (rel > 0.25) {
+				return { ratio: glyphHeight / upm, source: 'glyph' };
+			}
+		}
 		return { ratio: sx / upm, source: 'os2' };
 	}
 
-	const glyph = font.charToGlyph('x');
-	const box = glyph.getBoundingBox();
-	const height = box.y2 - box.y1;
-	if (height > 0) {
-		return { ratio: height / upm, source: 'glyph' };
+	if (glyphOk) {
+		return { ratio: glyphHeight / upm, source: 'glyph' };
 	}
 
 	throw new Error('x-height metrics unavailable');
@@ -58,14 +68,19 @@ export function resolveTypoCapRatios(font: OpentypeFontLike): {
 	if (typeof desc !== 'number' || desc === 0) {
 		throw new Error('descender metrics unavailable');
 	}
-	if (typeof cap !== 'number' || cap === 0) {
-		throw new Error('cap height metrics unavailable');
+
+	let capHeightRatio: number;
+	if (typeof cap === 'number' && cap !== 0) {
+		capHeightRatio = cap / upm;
+	} else {
+		// OS/2 v1 fonts (e.g. Abhaya Libre) omit sCapHeight.
+		capHeightRatio = measureGlyphHeightRatio(font, 'H');
 	}
 
 	return {
 		ascenderRatio: asc / upm,
 		descenderRatio: desc / upm,
-		capHeightRatio: cap / upm
+		capHeightRatio
 	};
 }
 

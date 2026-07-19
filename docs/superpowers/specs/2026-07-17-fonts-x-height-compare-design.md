@@ -72,7 +72,7 @@ Scaffold: create SvelteKit with Tailwind, then `shadcn-svelte init` / add compon
 - `columns: { id, family }[]`
 - `baseId`
 - `previewText`
-- `ladderSizes: number[]` (default `[12, 16, 24, 32, 48]`)
+- `ladderSizes: number[]` (default `[128, 72, 48, 32, 24, 16, 12]`)
 - `inlineStep: number` (default `16`; retained for backward-compatible URL parsing only — **not used by the UI**; both preview tabs use the full `ladderSizes` list)
 
 **Metrics cache** keyed by family: `{ ratio, source, status }`. Load once per family; reuse across ladder rows.
@@ -139,7 +139,7 @@ No automated E2E in v1.
 | --- | --- |
 | Columns | Inter, Roboto (base = Inter / index 0) |
 | Weight/style | Regular only |
-| Ladder | 12, 16, 24, 32, 48 |
+| Ladder | 128, 72, 48, 32, 24, 16, 12 |
 | Inline step | 16 (URL-parsed for backward compatibility; not used by UI — both tabs use full ladder) |
 | Preview text | `The quick brown fox jumps over the lazy dog` |
 | Max columns | 6 |

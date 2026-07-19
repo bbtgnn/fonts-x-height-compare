@@ -59,6 +59,10 @@
 		canAdd={comparison.canAdd}
 		onAdd={() => comparison.addColumn()}
 		baseFamily={baseColumn?.family ?? ''}
+		correctionEnabled={comparison.correctionEnabled}
+		onCorrectionEnabledChange={(enabled) => {
+			comparison.correctionEnabled = enabled;
+		}}
 	/>
 
 	<div

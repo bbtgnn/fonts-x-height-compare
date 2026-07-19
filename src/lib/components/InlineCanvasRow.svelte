@@ -74,7 +74,9 @@
 
 <div class="flex flex-col gap-1 border border-border p-3">
 	<div class="text-muted-foreground text-xs tabular-nums">{baseSize}px base</div>
-	<canvas bind:this={canvas} class="max-w-full"></canvas>
+	<div class="overflow-x-auto">
+		<canvas bind:this={canvas}></canvas>
+	</div>
 	<div class="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
 		{#each columns as col (col.id)}
 			<span>{col.family}: {formatMatched(col.fontId, baseSize) ?? '—'}</span>

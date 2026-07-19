@@ -1,6 +1,6 @@
 // src/lib/fonts/size-matcher.spec.ts
 import { describe, it, expect } from 'vitest';
-import { matchSize, formatPx } from './size-matcher';
+import { matchSize, formatPx, resolvedSize } from './size-matcher';
 
 describe('matchSize', () => {
 	it('returns base size when ratios are equal', () => {
@@ -14,6 +14,26 @@ describe('matchSize', () => {
 
 	it('scales down when target has larger x-height ratio', () => {
 		expect(matchSize(16, 0.5, 1)).toBe(8);
+	});
+});
+
+describe('resolvedSize', () => {
+	it('matches when correction is on', () => {
+		expect(
+			resolvedSize(16, 0.5, 0.25, { correctionEnabled: true, isBase: false })
+		).toBe(32);
+	});
+
+	it('returns base px when correction is off', () => {
+		expect(
+			resolvedSize(16, 0.5, 0.25, { correctionEnabled: false, isBase: false })
+		).toBe(16);
+	});
+
+	it('returns base px for the base column even when correction is on', () => {
+		expect(
+			resolvedSize(16, 0.5, 0.25, { correctionEnabled: true, isBase: true })
+		).toBe(16);
 	});
 });
 

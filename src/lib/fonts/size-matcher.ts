@@ -6,6 +6,17 @@ export function matchSize(baseSizePx: number, baseRatio: number, targetRatio: nu
 	return baseSizePx * (baseRatio / targetRatio);
 }
 
+/** Ladder size for a column: matched when correction is on, else same px as base. */
+export function resolvedSize(
+	baseSizePx: number,
+	baseRatio: number,
+	targetRatio: number,
+	opts: { correctionEnabled: boolean; isBase: boolean }
+): number {
+	if (!opts.correctionEnabled || opts.isBase) return baseSizePx;
+	return matchSize(baseSizePx, baseRatio, targetRatio);
+}
+
 export function formatPx(size: number): string {
 	return `${size.toFixed(1)}px`;
 }

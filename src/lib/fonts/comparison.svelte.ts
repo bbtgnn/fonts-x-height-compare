@@ -1,5 +1,5 @@
-import { DEFAULT_SNAPSHOT, parseComparisonSearch, toComparisonSearch } from './url-state';
-import { matchSize, formatPx } from './size-matcher';
+import { parseComparisonSearch, toComparisonSearch } from './url-state';
+import { resolvedSize, formatPx } from './size-matcher';
 import { ensureGoogleCss, loadMetrics } from './loader';
 import type { ComparisonColumn, MetricsState, MetricsOk } from './types';
 
@@ -20,6 +20,7 @@ export function createComparison(initialSearch = '') {
 	let ladderSizes = $state(snap.ladderSizes);
 	let inlineStep = $state(snap.inlineStep);
 	let metricsByFontId = $state<Record<string, MetricsState>>({});
+	let correctionEnabled = $state(true);
 
 	const baseColumn = $derived(columns.find((c) => c.id === baseId) ?? columns[0]!);
 	const baseMetrics = $derived(metricsByFontId[baseColumn.fontId]);
@@ -28,8 +29,10 @@ export function createComparison(initialSearch = '') {
 		const base = metricsByFontId[baseColumn.fontId];
 		const target = metricsByFontId[fontId];
 		if (base?.status !== 'ok' || target?.status !== 'ok') return null;
-		if (fontId === baseColumn.fontId) return baseSize;
-		return matchSize(baseSize, base.ratio, target.ratio);
+		return resolvedSize(baseSize, base.ratio, target.ratio, {
+			correctionEnabled,
+			isBase: fontId === baseColumn.fontId
+		});
 	}
 
 	function formatMatched(fontId: string, baseSize: number): string | null {
@@ -40,7 +43,8 @@ export function createComparison(initialSearch = '') {
 	async function ensureColumnMetrics(col: ComparisonColumn) {
 		ensureGoogleCss(col.family);
 		const current = metricsByFontId[col.fontId];
-		if (current?.status === 'ok' || current?.status === 'loading') return;
+		if (current?.status === 'ok' || current?.status === 'loading' || current?.status === 'error')
+			return;
 		metricsByFontId = { ...metricsByFontId, [col.fontId]: { status: 'loading' } };
 		try {
 			const ok: MetricsOk = await loadMetrics(col.fontId);
@@ -121,6 +125,12 @@ export function createComparison(initialSearch = '') {
 		},
 		get canAdd() {
 			return columns.length < MAX_COLUMNS;
+		},
+		get correctionEnabled() {
+			return correctionEnabled;
+		},
+		set correctionEnabled(v: boolean) {
+			correctionEnabled = v;
 		},
 		matchedSizeFor,
 		formatMatched,

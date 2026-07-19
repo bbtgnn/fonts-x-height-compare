@@ -7,8 +7,8 @@ export const DEFAULT_SNAPSHOT: ComparisonSnapshot = {
 		{ family: 'Roboto', fontId: 'roboto' }
 	],
 	baseIndex: 0,
-	previewText: 'The quick brown fox jumps over the lazy dog',
-	ladderSizes: [12, 16, 24, 32, 48],
+	previewText: 'Hpdxt',
+	ladderSizes: [128, 72, 48, 32, 24, 16, 12],
 	inlineStep: 16
 };
 
