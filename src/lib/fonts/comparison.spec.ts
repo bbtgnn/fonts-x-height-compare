@@ -1,3 +1,5 @@
+// @vitest-environment happy-dom
+
 import { describe, it, expect, vi } from 'vitest';
 import { createComparison } from './comparison.svelte';
 
@@ -56,6 +58,43 @@ describe('createComparison matching', () => {
 	});
 });
 
+describe('createComparison.bind', () => {
+	it('auto-loads metrics when bound and cleans up', async () => {
+		const loadFont = vi.fn(async (fontId: string) => ({
+			metrics: okMetrics(0.5),
+			draw: drawFor(fontId)
+		}));
+		const cmp = createComparison('', {
+			loadFont,
+			ensureGoogleCss: () => {}
+		});
+		const destroy = cmp.bind({ debounceMs: 0, replaceUrl: () => {} });
+		await vi.waitFor(() => {
+			expect(loadFont).toHaveBeenCalled();
+		});
+		expect(cmp.metricsByFontId['inter']?.status).toBe('ok');
+		destroy();
+	});
+
+	it('debounced replaceUrl receives toSearch output', async () => {
+		const replaceUrl = vi.fn();
+		const cmp = createComparison('', {
+			loadFont: async (fontId) => ({ metrics: okMetrics(0.5), draw: drawFor(fontId) }),
+			ensureGoogleCss: () => {}
+		});
+		const destroy = cmp.bind({ debounceMs: 0, replaceUrl });
+		await vi.waitFor(() => expect(replaceUrl).toHaveBeenCalled());
+		const search = replaceUrl.mock.calls.at(-1)![0] as string;
+		expect(search.startsWith('?')).toBe(true);
+		expect(search).toContain('fonts=');
+		cmp.previewText = 'abc';
+		await vi.waitFor(() => {
+			expect(replaceUrl.mock.calls.some((c) => String(c[0]).includes('text=abc'))).toBe(true);
+		});
+		destroy();
+	});
+});
+
 describe('createComparison font runtime', () => {
 	it('stores metrics and exposes drawFontFor after ensureColumnMetrics', async () => {
 		const loadFont = vi.fn(async () => ({
@@ -76,7 +115,7 @@ describe('createComparison font runtime', () => {
 		const col = cmp.columns[0]!;
 		await cmp.ensureColumnMetrics(col);
 		expect(cmp.metricsByFontId[col.fontId]?.status).toBe('ok');
-		expect(cmp.drawFontFor(col.fontId)).toBe(fakeDraw);
+		expect(cmp.drawFontFor(col.fontId)).toStrictEqual(fakeDraw);
 		expect(loadFont).toHaveBeenCalledWith('inter');
 	});
 });

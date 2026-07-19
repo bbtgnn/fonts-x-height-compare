@@ -11,6 +11,12 @@ export type ComparisonDeps = {
 	ensureGoogleCss: typeof ensureGoogleCss;
 };
 
+export type ComparisonBindOptions = {
+	/** Called with `toSearch()` output after debounce. Default: history.replaceState when available. */
+	replaceUrl?: (search: string) => void;
+	debounceMs?: number;
+};
+
 function newId(): string {
 	return crypto.randomUUID();
 }
@@ -24,10 +30,13 @@ export function createComparison(initialSearch = '', deps?: Partial<ComparisonDe
 
 	const snap = parseComparisonSearch(initialSearch);
 
-	let columns = $state<ComparisonColumn[]>(
-		snap.columns.map((c) => ({ id: newId(), family: c.family, fontId: c.fontId }))
-	);
-	let baseId = $state(columns[snap.baseIndex]?.id ?? columns[0]!.id);
+	const initialColumns = snap.columns.map((c) => ({
+		id: newId(),
+		family: c.family,
+		fontId: c.fontId
+	}));
+	let columns = $state<ComparisonColumn[]>(initialColumns);
+	let baseId = $state(initialColumns[snap.baseIndex]?.id ?? initialColumns[0]!.id);
 	let previewText = $state(snap.previewText);
 	let ladderSizes = $state(snap.ladderSizes);
 	let inlineStep = $state(snap.inlineStep);
@@ -116,6 +125,36 @@ export function createComparison(initialSearch = '', deps?: Partial<ComparisonDe
 		return drawByFontId[fontId] ?? null;
 	}
 
+	function bind(opts?: ComparisonBindOptions): () => void {
+		const replaceUrl =
+			opts?.replaceUrl ??
+			((search: string) => {
+				if (typeof history !== 'undefined') history.replaceState(null, '', search);
+			});
+		const debounceMs = opts?.debounceMs ?? 150;
+
+		return $effect.root(() => {
+			$effect(() => {
+				for (const col of columns) {
+					void ensureColumnMetrics(col);
+				}
+			});
+
+			$effect(() => {
+				const search = toSearch();
+				columns;
+				baseId;
+				previewText;
+				ladderSizes;
+				inlineStep;
+				let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+					replaceUrl(search);
+				}, debounceMs);
+				return () => clearTimeout(timer);
+			});
+		});
+	}
+
 	return {
 		get columns() {
 			return columns;
@@ -160,6 +199,7 @@ export function createComparison(initialSearch = '', deps?: Partial<ComparisonDe
 		ensureColumnMetrics,
 		drawFontFor,
 		toSearch,
+		bind,
 		MAX_COLUMNS
 	};
 }
