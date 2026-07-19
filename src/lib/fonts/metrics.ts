@@ -123,10 +123,13 @@ export function resolveTypoCapRatiosFromGlyphs(font: OpentypeFontLike): {
 	};
 }
 
+export function extractMetricsFromFont(font: OpentypeFontLike): MetricsOk {
+	const { ratio, source } = resolveXHeightRatio(font);
+	const typo = resolveTypoCapRatios(font);
+	return { status: 'ok', ratio, source, ...typo };
+}
+
 export function parseFontBuffer(buffer: ArrayBuffer): MetricsOk {
 	const font = opentype.parse(buffer);
-	const like = font as unknown as OpentypeFontLike;
-	const { ratio, source } = resolveXHeightRatio(like);
-	const typo = resolveTypoCapRatios(like);
-	return { status: 'ok', ratio, source, ...typo };
+	return extractMetricsFromFont(font as unknown as OpentypeFontLike);
 }

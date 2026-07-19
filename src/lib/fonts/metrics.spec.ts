@@ -1,6 +1,7 @@
 // src/lib/fonts/metrics.spec.ts
 import { describe, it, expect } from 'vitest';
 import {
+	extractMetricsFromFont,
 	resolveXHeightRatio,
 	resolveTypoCapRatios,
 	measureGlyphHeightRatio,
@@ -38,6 +39,23 @@ function mockFont(opts: {
 		}
 	};
 }
+
+it('extractMetricsFromFont returns ok metrics without re-parsing', () => {
+	const font = {
+		unitsPerEm: 1000,
+		tables: { os2: { sxHeight: 500, sTypoAscender: 800, sTypoDescender: -200, sCapHeight: 700 } },
+		charToGlyph: () => ({ getBoundingBox: () => ({ y1: 0, y2: 500 }) })
+	};
+	const m = extractMetricsFromFont(font);
+	expect(m).toEqual({
+		status: 'ok',
+		ratio: 0.5,
+		source: 'os2',
+		ascenderRatio: 0.8,
+		descenderRatio: -0.2,
+		capHeightRatio: 0.7
+	});
+});
 
 describe('resolveXHeightRatio', () => {
 	it('prefers OS/2 sxHeight when present and positive', () => {
