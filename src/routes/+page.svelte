@@ -18,29 +18,7 @@
 		comparison.columns.find((c) => c.id === comparison.baseId) ?? comparison.columns[0]
 	);
 
-	onMount(() => {
-		void comparison.ensureAllMetrics();
-	});
-
-	let urlTimer: ReturnType<typeof setTimeout> | undefined;
-	$effect(() => {
-		const search = comparison.toSearch();
-		comparison.columns;
-		comparison.baseId;
-		comparison.previewText;
-		clearTimeout(urlTimer);
-		urlTimer = setTimeout(() => {
-			if (typeof history !== 'undefined') history.replaceState(null, '', search);
-		}, 150);
-
-		return () => clearTimeout(urlTimer);
-	});
-
-	$effect(() => {
-		for (const col of comparison.columns) {
-			void comparison.ensureColumnMetrics(col);
-		}
-	});
+	onMount(() => comparison.bind());
 </script>
 
 <main class="mx-auto flex max-w-6xl flex-col gap-6 p-6">
