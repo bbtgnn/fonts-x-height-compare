@@ -48,9 +48,9 @@ Each unit has one job and a narrow interface so metrics logic can be unit-tested
 Single main page, top → bottom:
 
 1. **Toolbar** — editable preview text; Add font; indicator of which column is base
-2. **Preview tabs** — toggle **Columns** vs **Inline**:
-   - **Columns:** size ladder grid (one cell per font per ladder size)
-   - **Inline:** size ladder of multi-span lines (one row per ladder size; each row mixes all fonts at matched sizes)
+2. **Preview tabs** — toggle **Inline** vs **Columns** (default **Inline**):
+   - **Inline:** canvas-rendered size ladder (opentype-drawn text per row; all fonts at matched sizes) with base-font metric guides — see [Inline canvas metric guides](./2026-07-19-inline-canvas-metric-guides-design.md)
+   - **Columns:** size ladder grid (one cell per font per ladder size) — unchanged
 3. **Columns (headers)** — searchable Combobox, Set as base, Remove (if more than 2). Default **2** columns; soft cap **6**
 
 Per-column loading and error states; failures in one column do not block others.
