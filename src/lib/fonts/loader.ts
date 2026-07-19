@@ -1,9 +1,16 @@
 // src/lib/fonts/loader.ts
+import opentype from 'opentype.js';
+import type { Font } from 'opentype.js';
 import { parseFontBuffer } from './metrics';
 import type { MetricsOk } from './types';
 
 const cssLoaded = new Set<string>();
 const metricsCache = new Map<string, Promise<MetricsOk>>();
+const fontCache = new Map<string, Font>();
+
+export function getCachedFont(fontId: string): Font | undefined {
+	return fontCache.get(fontId);
+}
 
 export function ensureGoogleCss(family: string): void {
 	if (typeof document === 'undefined') return;
@@ -23,7 +30,11 @@ async function fetchAndParse(fontId: string): Promise<MetricsOk> {
 	const res = await fetch(ttfUrl(fontId));
 	if (!res.ok) throw new Error(`Failed to fetch font binary (${res.status})`);
 	const buffer = await res.arrayBuffer();
-	return parseFontBuffer(buffer);
+	// Parse metrics via parseFontBuffer; also keep Font for canvas drawing.
+	const metrics = parseFontBuffer(buffer);
+	const font = opentype.parse(buffer);
+	fontCache.set(fontId, font);
+	return metrics;
 }
 
 /** Load metrics once per fontId; retries the network/parse once on failure. */
@@ -48,4 +59,5 @@ export function loadMetrics(fontId: string): Promise<MetricsOk> {
 
 export function clearMetricsCacheForTests(): void {
 	metricsCache.clear();
+	fontCache.clear();
 }
