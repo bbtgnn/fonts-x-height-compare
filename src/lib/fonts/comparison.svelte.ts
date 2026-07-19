@@ -171,9 +171,6 @@ export function createComparison(initialSearch = '', deps?: Partial<ComparisonDe
 		get ladderSizes() {
 			return ladderSizes;
 		},
-		get inlineStep() {
-			return inlineStep;
-		},
 		get metricsByFontId() {
 			return metricsByFontId;
 		},
