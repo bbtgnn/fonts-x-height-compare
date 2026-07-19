@@ -9,6 +9,9 @@ export type MetricsOk = {
 	status: 'ok';
 	ratio: number;
 	source: MetricSource;
+	ascenderRatio: number;
+	descenderRatio: number;
+	capHeightRatio: number;
 };
 
 export type MetricsPending = { status: 'idle' | 'loading' };
