@@ -1,5 +1,6 @@
 <script lang="ts">
 	import InlineCanvasRow from '$lib/components/InlineCanvasRow.svelte';
+	import type { InlineDrawFont } from '$lib/fonts/inline-canvas';
 	import type { ComparisonColumn, MetricsOk, MetricsState } from '$lib/fonts/types';
 
 	let {
@@ -10,7 +11,8 @@
 		matchedSizeFor,
 		baseMetrics,
 		baseFontId,
-		metricsByFontId
+		metricsByFontId,
+		drawFontFor
 	}: {
 		columns: ComparisonColumn[];
 		ladderSizes: number[];
@@ -20,6 +22,7 @@
 		baseMetrics?: MetricsState;
 		baseFontId: string;
 		metricsByFontId: Record<string, MetricsState>;
+		drawFontFor: (fontId: string) => InlineDrawFont | null;
 	} = $props();
 </script>
 
@@ -39,6 +42,7 @@
 				baseMetrics={baseMetrics as MetricsOk}
 				{baseFontId}
 				{metricsByFontId}
+				{drawFontFor}
 			/>
 		{/each}
 	{/if}

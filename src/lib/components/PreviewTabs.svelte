@@ -1,6 +1,7 @@
 <script lang="ts">
 	import InlineCompare from '$lib/components/InlineCompare.svelte';
 	import SizeLadder from '$lib/components/SizeLadder.svelte';
+	import type { InlineDrawFont } from '$lib/fonts/inline-canvas';
 	import type { ComparisonColumn, MetricsState } from '$lib/fonts/types';
 	import * as Tabs from '$lib/shadcn/components/ui/tabs/index.js';
 
@@ -11,7 +12,8 @@
 		previewText,
 		formatMatched,
 		matchedSizeFor,
-		metricsByFontId
+		metricsByFontId,
+		drawFontFor
 	}: {
 		columns: ComparisonColumn[];
 		baseId: string;
@@ -20,6 +22,7 @@
 		formatMatched: (fontId: string, baseSize: number) => string | null;
 		matchedSizeFor: (fontId: string, baseSize: number) => number | null;
 		metricsByFontId: Record<string, MetricsState>;
+		drawFontFor: (fontId: string) => InlineDrawFont | null;
 	} = $props();
 
 	let tab = $state('inline');
@@ -53,6 +56,7 @@
 			{baseMetrics}
 			baseFontId={baseColumn?.fontId ?? ''}
 			{metricsByFontId}
+			{drawFontFor}
 		/>
 	</Tabs.Content>
 </Tabs.Root>

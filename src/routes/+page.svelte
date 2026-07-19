@@ -112,5 +112,6 @@
 		formatMatched={comparison.formatMatched}
 		matchedSizeFor={comparison.matchedSizeFor}
 		metricsByFontId={comparison.metricsByFontId}
+		drawFontFor={comparison.drawFontFor}
 	/>
 </main>

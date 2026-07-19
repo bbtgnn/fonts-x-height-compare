@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { getCachedFont } from '$lib/fonts/loader';
 	import {
 		computeRowLayout,
 		drawInlineRow,
-		sizeCanvasForDpr
+		sizeCanvasForDpr,
+		type InlineDrawFont
 	} from '$lib/fonts/inline-canvas';
-	import { opentypeFontToInlineDraw } from '$lib/fonts/opentype-draw';
 	import type { ComparisonColumn, MetricsOk, MetricsState } from '$lib/fonts/types';
 
 	let {
@@ -16,7 +15,8 @@
 		matchedSizeFor,
 		baseMetrics,
 		baseFontId,
-		metricsByFontId
+		metricsByFontId,
+		drawFontFor
 	}: {
 		baseSize: number;
 		columns: ComparisonColumn[];
@@ -26,25 +26,20 @@
 		baseMetrics: MetricsOk;
 		baseFontId: string;
 		metricsByFontId: Record<string, MetricsState>;
+		drawFontFor: (fontId: string) => InlineDrawFont | null;
 	} = $props();
 
 	let canvas: HTMLCanvasElement | undefined = $state();
 
-	function toDrawFont(fontId: string) {
-		const font = getCachedFont(fontId);
-		if (!font) return null;
-		return opentypeFontToInlineDraw(fontId, font);
-	}
-
 	$effect(() => {
 		if (!canvas) return;
-		const baseFont = toDrawFont(baseFontId);
+		const baseFont = drawFontFor(baseFontId);
 		if (!baseFont) return;
 
 		const ready = columns.flatMap((col) => {
 			const metrics = metricsByFontId[col.fontId];
 			const fontSize = matchedSizeFor(col.fontId, baseSize);
-			const drawFont = toDrawFont(col.fontId);
+			const drawFont = drawFontFor(col.fontId);
 			if (metrics?.status !== 'ok' || fontSize == null || !drawFont) return [];
 			return [{ fontId: col.fontId, fontSize, font: drawFont }];
 		});
