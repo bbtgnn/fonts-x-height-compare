@@ -1,6 +1,11 @@
 // src/lib/fonts/metrics.spec.ts
 import { describe, it, expect } from 'vitest';
-import { resolveXHeightRatio, resolveTypoCapRatios } from './metrics';
+import {
+	resolveXHeightRatio,
+	resolveTypoCapRatios,
+	measureGlyphHeightRatio,
+	resolveTypoCapRatiosFromGlyphs
+} from './metrics';
 
 function mockFont(opts: {
 	unitsPerEm: number;
@@ -9,6 +14,7 @@ function mockFont(opts: {
 	sTypoAscender?: number;
 	sTypoDescender?: number;
 	sCapHeight?: number;
+	glyphBoxes?: Record<string, { y1: number; y2: number }>;
 }) {
 	const os2: Record<string, number> = {};
 	if (opts.sxHeight !== undefined) os2.sxHeight = opts.sxHeight;
@@ -19,6 +25,10 @@ function mockFont(opts: {
 		unitsPerEm: opts.unitsPerEm,
 		tables: { os2: Object.keys(os2).length ? os2 : undefined },
 		charToGlyph(ch: string) {
+			const box = opts.glyphBoxes?.[ch];
+			if (box) {
+				return { getBoundingBox: () => box };
+			}
 			if (ch !== 'x' || opts.xGlyphHeight == null) {
 				return { getBoundingBox: () => ({ y1: 0, y2: 0 }) };
 			}
@@ -109,5 +119,34 @@ describe('resolveTypoCapRatios', () => {
 				})
 			)
 		).toThrow(/descender|unavailable/i);
+	});
+});
+
+describe('glyph typo/cap fallbacks (unused by parse)', () => {
+	it('measureGlyphHeightRatio uses bounding box height', () => {
+		const font = mockFont({
+			unitsPerEm: 1000,
+			glyphBoxes: { H: { y1: 0, y2: 700 } }
+		});
+		expect(measureGlyphHeightRatio(font, 'H')).toBe(0.7);
+	});
+
+	it('resolveTypoCapRatiosFromGlyphs uses H / h|d / g|p|y', () => {
+		const font = mockFont({
+			unitsPerEm: 1000,
+			glyphBoxes: {
+				H: { y1: 0, y2: 700 },
+				h: { y1: 0, y2: 800 },
+				d: { y1: 0, y2: 750 },
+				g: { y1: -250, y2: 500 },
+				p: { y1: -200, y2: 500 },
+				y: { y1: -220, y2: 500 }
+			}
+		});
+		expect(resolveTypoCapRatiosFromGlyphs(font)).toEqual({
+			ascenderRatio: 0.8,
+			descenderRatio: -0.25,
+			capHeightRatio: 0.7
+		});
 	});
 });

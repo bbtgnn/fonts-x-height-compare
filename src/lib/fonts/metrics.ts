@@ -69,6 +69,45 @@ export function resolveTypoCapRatios(font: OpentypeFontLike): {
 	};
 }
 
+export function measureGlyphHeightRatio(font: OpentypeFontLike, char: string): number {
+	const upm = font.unitsPerEm;
+	if (!upm || upm <= 0) throw new Error('Invalid unitsPerEm');
+	const box = font.charToGlyph(char).getBoundingBox();
+	const height = box.y2 - box.y1;
+	if (height <= 0) throw new Error(`glyph ${char} metrics unavailable`);
+	return height / upm;
+}
+
+export function resolveTypoCapRatiosFromGlyphs(font: OpentypeFontLike): {
+	ascenderRatio: number;
+	descenderRatio: number;
+	capHeightRatio: number;
+} {
+	const upm = font.unitsPerEm;
+	if (!upm || upm <= 0) throw new Error('Invalid unitsPerEm');
+
+	const capHeightRatio = measureGlyphHeightRatio(font, 'H');
+
+	const ascY2 = Math.max(
+		font.charToGlyph('h').getBoundingBox().y2,
+		font.charToGlyph('d').getBoundingBox().y2
+	);
+	if (ascY2 <= 0) throw new Error('ascender metrics unavailable');
+
+	const descY1 = Math.min(
+		font.charToGlyph('g').getBoundingBox().y1,
+		font.charToGlyph('p').getBoundingBox().y1,
+		font.charToGlyph('y').getBoundingBox().y1
+	);
+	if (descY1 >= 0) throw new Error('descender metrics unavailable');
+
+	return {
+		ascenderRatio: ascY2 / upm,
+		descenderRatio: descY1 / upm,
+		capHeightRatio
+	};
+}
+
 export function parseFontBuffer(buffer: ArrayBuffer): MetricsOk {
 	const font = opentype.parse(buffer);
 	const like = font as unknown as OpentypeFontLike;
