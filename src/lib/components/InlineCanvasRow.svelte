@@ -3,9 +3,9 @@
 	import {
 		computeRowLayout,
 		drawInlineRow,
-		sizeCanvasForDpr,
-		type InlineDrawFont
+		sizeCanvasForDpr
 	} from '$lib/fonts/inline-canvas';
+	import { opentypeFontToInlineDraw } from '$lib/fonts/opentype-draw';
 	import type { ComparisonColumn, MetricsOk, MetricsState } from '$lib/fonts/types';
 
 	let {
@@ -30,14 +30,10 @@
 
 	let canvas: HTMLCanvasElement | undefined = $state();
 
-	function toDrawFont(fontId: string): InlineDrawFont | null {
+	function toDrawFont(fontId: string) {
 		const font = getCachedFont(fontId);
 		if (!font) return null;
-		return {
-			fontId,
-			getAdvanceWidth: (text, fontSize) => font.getAdvanceWidth(text, fontSize),
-			draw: (ctx, text, x, y, fontSize) => font.draw(ctx, text, x, y, fontSize)
-		};
+		return opentypeFontToInlineDraw(fontId, font);
 	}
 
 	$effect(() => {
