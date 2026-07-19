@@ -1,15 +1,27 @@
 import { parseComparisonSearch, toComparisonSearch } from './url-state';
 import { resolvedSize, formatPx } from './size-matcher';
-import { ensureGoogleCss, loadMetrics } from './loader';
+import { ensureGoogleCss, loadFont } from './font-runtime';
+import type { InlineDrawFont } from './inline-canvas';
 import type { ComparisonColumn, MetricsState, MetricsOk } from './types';
 
 const MAX_COLUMNS = 6;
+
+export type ComparisonDeps = {
+	loadFont: typeof loadFont;
+	ensureGoogleCss: typeof ensureGoogleCss;
+};
 
 function newId(): string {
 	return crypto.randomUUID();
 }
 
-export function createComparison(initialSearch = '') {
+export function createComparison(initialSearch = '', deps?: Partial<ComparisonDeps>) {
+	const resolved: ComparisonDeps = {
+		loadFont,
+		ensureGoogleCss,
+		...deps
+	};
+
 	const snap = parseComparisonSearch(initialSearch);
 
 	let columns = $state<ComparisonColumn[]>(
@@ -20,6 +32,7 @@ export function createComparison(initialSearch = '') {
 	let ladderSizes = $state(snap.ladderSizes);
 	let inlineStep = $state(snap.inlineStep);
 	let metricsByFontId = $state<Record<string, MetricsState>>({});
+	let drawByFontId = $state<Record<string, InlineDrawFont>>({});
 	let correctionEnabled = $state(true);
 
 	const baseColumn = $derived(columns.find((c) => c.id === baseId) ?? columns[0]!);
@@ -41,14 +54,15 @@ export function createComparison(initialSearch = '') {
 	}
 
 	async function ensureColumnMetrics(col: ComparisonColumn) {
-		ensureGoogleCss(col.family);
+		resolved.ensureGoogleCss(col.family);
 		const current = metricsByFontId[col.fontId];
 		if (current?.status === 'ok' || current?.status === 'loading' || current?.status === 'error')
 			return;
 		metricsByFontId = { ...metricsByFontId, [col.fontId]: { status: 'loading' } };
 		try {
-			const ok: MetricsOk = await loadMetrics(col.fontId);
-			metricsByFontId = { ...metricsByFontId, [col.fontId]: ok };
+			const loaded = await resolved.loadFont(col.fontId);
+			metricsByFontId = { ...metricsByFontId, [col.fontId]: loaded.metrics };
+			drawByFontId = { ...drawByFontId, [col.fontId]: loaded.draw };
 		} catch (e) {
 			metricsByFontId = {
 				...metricsByFontId,
@@ -98,6 +112,10 @@ export function createComparison(initialSearch = '') {
 		});
 	}
 
+	function drawFontFor(fontId: string) {
+		return drawByFontId[fontId] ?? null;
+	}
+
 	return {
 		get columns() {
 			return columns;
@@ -140,6 +158,7 @@ export function createComparison(initialSearch = '') {
 		updateColumnFont,
 		ensureAllMetrics,
 		ensureColumnMetrics,
+		drawFontFor,
 		toSearch,
 		MAX_COLUMNS
 	};
